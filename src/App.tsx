@@ -1,121 +1,120 @@
+
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
+type Player = {
+  id: number
+  name: string
+  team: string
+  league: string
+  position: string
+  gamesPlayed: number
+  goals: number
+  assists: number
+}
+
+const samplePlayers: Player[] = [
+  {
+    id: 1,
+    name: 'Sample Forward',
+    team: 'Calgary Flames',
+    league: 'NHL',
+    position: 'C',
+    gamesPlayed: 25,
+    goals: 12,
+    assists: 15,
+  },
+  {
+    id: 2,
+    name: 'Sample Prospect',
+    team: 'Calgary Wranglers',
+    league: 'AHL',
+    position: 'LW',
+    gamesPlayed: 22,
+    goals: 8,
+    assists: 14,
+  },
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [players, setPlayers] = useState<Player[]>(samplePlayers)
+  const [search, setSearch] = useState('')
+
+  const filteredPlayers = players.filter(player =>
+    player.name.toLowerCase().includes(search.toLowerCase())
+  )
+
+  function removePlayer(id: number) {
+    setPlayers(current => current.filter(player => player.id !== id))
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <main className="dashboard">
+      <header className="dashboard-header">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+          <h1>RinkWatch</h1>
+          <p>Your personal hockey player tracker</p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+        <span className="player-count">
+          {players.length} followed players
+        </span>
+      </header>
+
+      <section className="toolbar">
+        <input
+          type="search"
+          placeholder="Filter followed players..."
+          value={search}
+          onChange={event => setSearch(event.target.value)}
+        />
       </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+      <section className="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>Team</th>
+              <th>League</th>
+              <th>Pos</th>
+              <th>GP</th>
+              <th>G</th>
+              <th>A</th>
+              <th>PTS</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredPlayers.map(player => (
+              <tr key={player.id}>
+                <td className="player-name">{player.name}</td>
+                <td>{player.team}</td>
+                <td>{player.league}</td>
+                <td>{player.position}</td>
+                <td>{player.gamesPlayed}</td>
+                <td>{player.goals}</td>
+                <td>{player.assists}</td>
+                <td className="points">
+                  {player.goals + player.assists}
+                </td>
+                <td>
+                  <button
+                    className="remove-button"
+                    onClick={() => removePlayer(player.id)}
+                    aria-label={`Remove ${player.name}`}
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filteredPlayers.length === 0 && (
+          <p className="empty-state">No matching players found.</p>
+        )}
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 
