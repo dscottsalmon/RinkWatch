@@ -1,35 +1,45 @@
 
-import type { Player } from '../types/player'
+import type { Player } from "../types/player"
 
 type PlayerRowProps = {
   player: Player
   onRemove: (id: number) => void
 }
 
-function PlayerRow({ player, onRemove }: PlayerRowProps) {
+export default function PlayerRow({
+  player,
+  onRemove,
+}: PlayerRowProps) {
+  const stats = player.seasonStats[0]
+
   return (
     <tr>
-      <td className="player-name">{player.name}</td>
-      <td>{player.team}</td>
-      <td>{player.league}</td>
-      <td>{player.position}</td>
-      <td>{player.gamesPlayed}</td>
-      <td>{player.goals}</td>
-      <td>{player.assists}</td>
-      <td className="points">
-        {player.goals + player.assists}
-      </td>
       <td>
-        <button
-          className="remove-button"
-          onClick={() => onRemove(player.id)}
-          aria-label={`Remove ${player.name}`}
-        >
+        <div className="player-name-cell">
+          {player.headshot && (
+            <img
+              src={player.headshot}
+              alt=""
+              className="player-headshot"
+            />
+          )}
+          <span>{player.name}</span>
+        </div>
+      </td>
+
+      <td>{stats?.team ?? player.currentTeam ?? "—"}</td>
+      <td>{stats?.league ?? "—"}</td>
+      <td>{player.position}</td>
+      <td>{stats?.gamesPlayed ?? "—"}</td>
+      <td>{stats?.goals ?? "—"}</td>
+      <td>{stats?.assists ?? "—"}</td>
+      <td>{stats?.points ?? "—"}</td>
+
+      <td>
+        <button onClick={() => onRemove(player.id)}>
           Remove
         </button>
       </td>
     </tr>
   )
 }
-
-export default PlayerRow
